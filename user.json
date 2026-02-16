@@ -1,0 +1,11 @@
+{
+  "age": 28,
+  "income_monthly_nis": 0,
+  "horizon_years": 20,
+  "risk_tolerance_1_5": 1,
+  "prefers_indexed": 0,
+  "wants_esg": 0,
+  "foreign_exposure_pref_0_1": 0.1,
+  "amount_initial_nis": 50000,
+  "amount_monthly_nis": 0
+}

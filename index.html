@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>מערכת המלצות חכמה</title>
+
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --bg: #e5e7eb;
+      --card-bg: #ffffff;
+      --border: #e5e7eb;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+      --radius-lg: 12px;
+      --radius-xl: 22px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: radial-gradient(circle at top, #eff6ff 0, #e5e7eb 38%, #d1d5db 100%);
+      color: var(--text-main);
+      margin: 0;
+      padding: 40px 12px;
+      direction: rtl;
+    }
+
+    .page-wrapper {
+      max-width: 980px;
+      margin: 0 auto;
+      background-color: var(--card-bg);
+      border-radius: var(--radius-xl);
+      box-shadow: 0 18px 45px rgba(15, 23, 42, 0.18);
+      padding: 28px 32px 36px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+    }
+
+    .page-header {
+      border-bottom: 1px solid #e5e7eb;
+      padding-bottom: 14px;
+      margin-bottom: 22px;
+    }
+
+    h1 {
+      font-size: 2rem;
+      margin: 0;
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      letter-spacing: 0.03em;
+    }
+
+    h1::before {
+      content: "📊";
+      font-size: 1.7rem;
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      color: var(--text-muted);
+      font-size: 0.96rem;
+    }
+
+    .section-title {
+      font-size: 1.1rem;
+      margin: 0 0 12px;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .section-title::before {
+      content: "";
+      display: inline-block;
+      width: 4px;
+      height: 18px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, var(--primary), #22c55e);
+    }
+
+    form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px 26px;
+      margin-bottom: 24px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    label {
+      margin-bottom: 6px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: #111827;
+    }
+
+    input, select {
+      padding: 9px 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+      background-color: #f9fafb;
+    }
+    
+    
+    select:invalid {
+      color: #6b7280;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.45);
+      background-color: #ffffff;
+    }
+
+    .checkbox-row {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+      padding-top: 8px;
+      border-top: 1px dashed #e5e7eb;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .checkbox-row span {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    button {
+      grid-column: 1 / -1;
+      padding: 13px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #ffffff;
+      background: linear-gradient(90deg, #2563eb, #1d4ed8);
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      margin-top: 10px;
+      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.55);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.15s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 30px rgba(37, 99, 235, 0.7);
+      opacity: 0.97;
+    }
+
+    button:active {
+      transform: translateY(0);
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.5);
+    }
+
+    #loader {
+      text-align: center;
+      font-size: 0.95rem;
+      margin-top: 10px;
+      display: none;
+      color: var(--text-muted);
+    }
+
+    #results-container {
+      margin-top: 30px;
+      display: none;
+      background: #f9fafb;
+      border-radius: 14px;
+      padding: 16px 16px 6px;
+      border: 1px solid #e5e7eb;
+    }
+
+    #results-container h2 {
+      font-size: 1.2rem;
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #0f172a;
+    }
+
+    #results-container h2::before {
+      content: "📈";
+    }
+
+    #portfolio-summary {
+      margin-bottom: 10px;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+    }
+
+    .fund {
+      background-color: #ffffff;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      padding: 12px 14px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+    }
+
+    .fund-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .fund-header h3 {
+      margin: 0;
+      font-size: 1rem;
+      color: var(--primary-dark);
+    }
+
+    .fund-header span {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .fund-details {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+      line-height: 1.5;
+    }
+
+    .fund-details strong {
+      color: #111827;
+      font-weight: 600;
+    }
+
+    .error-box {
+      color: #b42318;
+      background-color: #fef3f2;
+      padding: 14px;
+      border-radius: 8px;
+      border: 1px solid #fecdca;
+      font-size: 0.9rem;
+    }
+
+    .field-error {
+      margin-top: 4px;
+      font-size: 0.8rem;
+      color: #b91c1c;
+    }
+
+    @media (max-width: 720px) {
+      .page-wrapper { padding: 22px 16px 26px; }
+      form { grid-template-columns: 1fr; }
+      button { margin-top: 12px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page-wrapper">
+    <div class="page-header">
+      <h1>מערכת המלצות חכמה</h1>
+      <p class="subtitle">הכנס את הפרטים שלך כדי לקבל תיק השקעות מותאם אישית המבוסס על בינה מלאכותית.</p>
+    </div>
+
+    <h2 class="section-title">פרטי המשקיע</h2>
+
+    <form id="user-form">
+      <div class="form-group">
+        <label for="age">גיל</label>
+        <input type="number" id="age" placeholder="לדוגמה: 30" required>
+        <div id="age-error" class="field-error"></div>
+      </div>
+
+      <div class="form-group">
+        <label for="horizon_years">אופק השקעה (בשנים)</label>
+        <input type="number" id="horizon_years" placeholder="לדוגמה: 10" required>
+      </div>
+
+      <div class="form-group">
+        <label for="risk_tolerance_1_5">רמת סיכון (1=נמוך, 5=גבוה)</label>
+        <select id="risk_tolerance_1_5" required>
+          <option value="" selected disabled>-- בחר רמת סיכון --</option>
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+          <option value="5">5</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="income_monthly_nis">הכנסה חודשית (₪)</label>
+        <input type="number" id="income_monthly_nis" placeholder="לדוגמה: 10000" step="100" required>
+      </div>
+
+      <div class="form-group">
+        <label for="amount_initial_nis">סכום הפקדה ראשוני (₪)</label>
+        <input type="number" id="amount_initial_nis" placeholder="לדוגמה: 5000" step="100" required>
+      </div>
+
+      <div class="form-group">
+        <label for="amount_monthly_nis">סכום הפקדה חודשי (₪)</label>
+        <input type="number" id="amount_monthly_nis" placeholder="לדוגמה: 500" step="50" required>
+      </div>
+
+      <div class="form-group">
+        <label for="prefers_indexed">העדפת מדדים </label>
+        <select id="prefers_indexed" required>
+          <option value="" selected disabled>-- בחר העדפה --</option>
+          <option value="0">לא</option>
+          <option value="1">כן</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="foreign_exposure_pref_0_1">העדפת חשיפה לחו"ל (0=בכלל לא, 1=הרבה)</label>
+        <input type="number" id="foreign_exposure_pref_0_1" placeholder="לדוגמה: 0.5" step="0.1" min="0" max="1" required>
+      </div>
+
+      <div class="form-group">
+        <label for="wants_esg">העדפת ESG </label>
+        <select id="wants_esg" required>
+          <option value="" selected disabled>-- בחר העדפה --</option>
+          <option value="0">לא</option>
+          <option value="1">כן</option>
+        </select>
+      </div>
+
+      <div class="checkbox-row">
+        <input type="checkbox" id="prefer_single_company">
+        <span>אני מעדיף שהתיק יהיה מחברה אחת (קל יותר לניהול)</span>
+      </div>
+
+      <button type="submit">קבל המלצה</button>
+    </form>
+    <div id="loader">טוען... המודל החכם מכין את התיק שלך...</div>
+
+    <div id="results-container">
+      <h2>💼 התיק החכם שלך מוכן!</h2>
+      <div id="portfolio-summary"></div>
+      <div id="portfolio-details"></div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
